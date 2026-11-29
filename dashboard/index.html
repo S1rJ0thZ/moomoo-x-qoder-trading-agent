@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moomoo x Qoder — Trading Dashboard</title>
+<style>
+  :root {
+    --bg:#0d1117; --card:#161b22; --border:#30363d; --text:#e6edf3;
+    --muted:#8b949e; --green:#3fb950; --red:#f85149; --amber:#d29922;
+    --blue:#58a6ff; --purple:#bc8cff;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:14px/1.5 "Segoe UI", system-ui, sans-serif; }
+  .wrap { max-width:1200px; margin:0 auto; padding:16px; }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:baseline;
+           justify-content:space-between; margin-bottom:14px; }
+  h1 { font-size:20px; margin:0; }
+  h2 { font-size:15px; margin:0 0 10px; color:var(--blue); }
+  .meta { color:var(--muted); font-size:12px; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:12px;
+           font-size:12px; font-weight:600; }
+  .badge.smoke { background:#3a2d12; color:var(--amber); }
+  .badge.live { background:#12261e; color:var(--green); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+          gap:10px; margin-bottom:14px; }
+  .card { background:var(--card); border:1px solid var(--border);
+          border-radius:8px; padding:12px 14px; margin-bottom:14px; }
+  .stat .label { color:var(--muted); font-size:12px; }
+  .stat .value { font-size:22px; font-weight:700; margin-top:2px; }
+  .pos { color:var(--green); } .neg { color:var(--red); }
+  .warn { color:var(--amber); } .dim { color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; color:var(--muted); font-weight:600; padding:6px 8px;
+       border-bottom:1px solid var(--border); }
+  td { padding:6px 8px; border-bottom:1px solid #21262d; }
+  tr:last-child td { border-bottom:none; }
+  .tag { font-size:11px; padding:1px 7px; border-radius:8px; font-weight:600; }
+  .tag.core { background:#1f2d3d; color:var(--blue); }
+  .tag.sat { background:#2d2438; color:var(--purple); }
+  .tag.opt { background:#3a2d12; color:var(--amber); }
+  .tag.empty { background:#21262d; color:var(--muted); }
+  .tag.filled { background:#12261e; color:var(--green); }
+  .bar { height:6px; background:#21262d; border-radius:3px; overflow:hidden;
+         min-width:70px; }
+  .bar > div { height:100%; background:var(--blue); }
+  .bar > div.over { background:var(--red); }
+  .banner { background:#3a1d1d; border:1px solid var(--red); color:#ffb3ad;
+            padding:10px 14px; border-radius:8px; margin-bottom:14px;
+            font-weight:600; }
+  pre.md { white-space:pre-wrap; word-wrap:break-word; font:12px/1.55 Consolas,
+           monospace; color:#c9d1d9; margin:0; max-height:340px; overflow:auto; }
+  details summary { cursor:pointer; color:var(--blue); font-weight:600;
+                    margin-bottom:8px; }
+  svg text { fill:var(--muted); font-size:10px; }
+  .note { color:var(--muted); font-size:12px; margin-top:8px; }
+  button { background:#21262d; color:var(--text); border:1px solid var(--border);
+           border-radius:6px; padding:4px 12px; cursor:pointer; font-size:12px; }
+  button:hover { border-color:var(--blue); }
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:800px){ .two-col { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Moomoo x Qoder — Trading Dashboard</h1>
+    <div class="meta">
+      <span id="mode-badge"></span>
+      pulled <span id="pulled-at">—</span> ·
+      auto-reload 60s · <button onclick="reloadData()">refresh now</button>
+    </div>
+  </header>
+
+  <div id="manual-banner"></div>
+
+  <div class="grid" id="account-strip"></div>
+
+  <div class="card">
+    <h2>Positions — 5-slot plan (hold CORE to 13:00 ET close)</h2>
+    <table id="positions-table">
+      <thead><tr>
+        <th>Slot</th><th>Symbol</th><th>Role</th><th>Status</th>
+        <th>Qty</th><th>Avg fill</th><th>Last</th><th>P&amp;L</th>
+        <th>Weight (target 20% / cap 40%)</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="note" id="positions-note"></div>
+  </div>
+
+  <div class="card">
+    <h2>Options layer — long Dec 18 calls (2R profit-protection exit)</h2>
+    <table id="options-table">
+      <thead><tr>
+        <th>Contract</th><th>Qty</th><th>Avg premium</th><th>Mark</th>
+        <th>Mark / premium</th><th>2R exit status</th><th>P&amp;L</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="note">Exit needs BOTH: mark ≥ 2× avg fill premium AND underlying
+      bearish intraday (checked by Executor) + risk gate PASS. Stocks/CORE never
+      exit before close.</div>
+  </div>
+
+  <div class="card">
+    <h2>Equity curve (15-min snapshots) &amp; risk-adjusted metrics</h2>
+    <div id="equity-chart"></div>
+    <div class="grid" id="metrics-strip" style="margin-top:10px"></div>
+    <div class="note">Sharpe is an ESTIMATE from one session's 15-min snapshots
+      (annualised, rf=0). Expectancy = (win% × avg win) − (loss% × avg loss) over
+      closed trades.</div>
+  </div>
+
+  <div class="card">
+    <h2>Orders &amp; fills (verified against broker records)</h2>
+    <div id="orders-block" class="dim">No order data pulled yet.</div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h2>Decision log</h2>
+      <pre class="md" id="decisions-md">Waiting for first pull…</pre>
+    </div>
+    <div class="card">
+      <h2>Risk gate &amp; reports</h2>
+      <details open><summary>risk_report.md</summary>
+        <pre class="md" id="risk-md">—</pre></details>
+      <details><summary>session / test report</summary>
+        <pre class="md" id="report-md">—</pre></details>
+    </div>
+  </div>
+
+  <div class="meta" style="margin-top:6px">
+    Local read-only view · data: scripts/pull_cloud_state.py → dashboard/data.js ·
+    paper account 5830011 only · Slack #moomoo-trader-alerts is the alert path
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const fmt$ = v => v == null || isNaN(v) ? "—" :
+  (v < 0 ? "-$" : "$") + Math.abs(v).toLocaleString("en-US",
+    {maximumFractionDigits: 2});
+const fmtN = (v, d=2) => v == null || isNaN(v) ? "—" : Number(v).toFixed(d);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function positionsBySymbol(p) {
+  const m = {};
+  for (const pos of (p?.positions || [])) m[pos.symbol] = pos;
+  return m;
+}
+
+function renderAccount(d) {
+  const p = d.portfolio || {};
+  const baseline = d.plan?.equity_baseline_usd ?? 100000;
+  const mv = (p.positions || []).reduce((s, x) =>
+    s + (x.qty || 0) * (x.last_price ?? x.avg_price ?? 0) *
+    (x.kind === "option" ? 100 : 1), 0);
+  const equity = p.equity_usd ?? (p.cash_usd != null ? p.cash_usd + mv : null);
+  const pnl = equity != null ? equity - baseline : null;
+  const pnlPct = pnl != null ? pnl / baseline * 100 : null;
+  const halted = equity != null && equity < 0.9 * baseline;
+  const cls = v => v == null ? "dim" : v >= 0 ? "pos" : "neg";
+  $("account-strip").innerHTML = `
+    <div class="card stat"><div class="label">Equity</div>
+      <div class="value">${fmt$(equity)}</div>
+      <div class="meta">baseline ${fmt$(baseline)}</div></div>
+    <div class="card stat"><div class="label">Cash</div>
+      <div class="value">${fmt$(p.cash_usd)}</div></div>
+    <div class="card stat"><div class="label">Day P&amp;L</div>
+      <div class="value ${cls(pnl)}">${fmt$(pnl)}
+        <span style="font-size:13px">(${pnlPct == null ? "—" :
+          (pnlPct >= 0 ? "+" : "") + pnlPct.toFixed(2) + "%"})</span></div></div>
+    <div class="card stat"><div class="label">Drawdown breaker (−10%)</div>
+      <div class="value ${halted ? "neg" : "pos"}" style="font-size:17px">
+        ${equity == null ? "NO DATA" : halted ? "HALTED — no new entries" :
+          "ARMED — within limit"}</div></div>
+    <div class="card stat"><div class="label">Orders today (limit 200)</div>
+      <div class="value">${p.orders_today ?? "—"}</div></div>`;
+  return equity;
+}
+
+function renderPositions(d, equity) {
+  const plan = d.plan, p = d.portfolio || {};
+  const held = positionsBySymbol(p);
+  const tbody = $("positions-table").querySelector("tbody");
+  if (!plan?.slots) { tbody.innerHTML =
+    '<tr><td colspan="9" class="dim">Plan not loaded.</td></tr>'; return; }
+  let rows = "", filledCount = 0;
+  const slotSyms = new Set(plan.slots.map(s => s.primary.symbol));
+  const subs = [];
+  for (const slot of plan.slots) {
+    const sym = slot.primary.symbol;
+    const pos = held[sym];
+    const role = slot.primary.role || "";
+    const backup = Array.isArray(slot.backups) && slot.backups.length
+      ? (typeof slot.backups[0] === "string" ? slot.backups[0]
+         : slot.backups[0].symbol) : "—";
+    const subSym = !pos && (slot.backups || []).map(b =>
+      typeof b === "string" ? b : b.symbol).find(s => held[s]);
+    if (subSym) subs.push(`${sym} → ${subSym}`);
+    if (pos) {
+      filledCount++;
+      const last = pos.last_price ?? pos.avg_price;
+      const pnl = (last - pos.avg_price) * pos.qty;
+      const weight = equity ? pos.qty * last / equity * 100 : null;
+      rows += `<tr>
+        <td>${slot.slot}</td><td><b>${esc(sym)}</b></td>
+        <td><span class="tag ${role === "CORE" ? "core" : "sat"}">${esc(role)}</span></td>
+        <td><span class="tag filled">FILLED</span></td>
+        <td>${pos.qty}</td><td>${fmtN(pos.avg_price)}</td><td>${fmtN(last)}</td>
+        <td class="${pnl >= 0 ? "pos" : "neg"}">${fmt$(pnl)}</td>
+        <td>${weight == null ? "—" : weight.toFixed(1) + "%"}
+          <div class="bar"><div class="${weight > 40 ? "over" : ""}"
+            style="width:${Math.min(weight || 0, 100) / 40 * 100}%"></div></div></td>
+      </tr>`;
+    } else if (subSym) {
+      filledCount++;
+      const sp = held[subSym];
+      const last = sp.last_price ?? sp.avg_price;
+      const pnl = (last - sp.avg_price) * sp.qty;
+      const weight = equity ? sp.qty * last / equity * 100 : null;
+      rows += `<tr>
+        <td>${slot.slot}</td><td><b>${esc(subSym)}</b>
+          <div class="meta">sub for ${esc(sym)}</div></td>
+        <td><span class="tag ${role === "CORE" ? "core" : "sat"}">${esc(role)}</span></td>
+        <td><span class="tag filled">FILLED</span></td>
+        <td>${sp.qty}</td><td>${fmtN(sp.avg_price)}</td><td>${fmtN(last)}</td>
+        <td class="${pnl >= 0 ? "pos" : "neg"}">${fmt$(pnl)}</td>
+        <td>${weight == null ? "—" : weight.toFixed(1) + "%"}
+          <div class="bar"><div class="${weight > 40 ? "over" : ""}"
+            style="width:${Math.min(weight || 0, 100) / 40 * 100}%"></div></div></td>
+      </tr>`;
+    } else {
+      rows += `<tr>
+        <td>${slot.slot}</td><td><b>${esc(sym)}</b></td>
+        <td><span class="tag ${role === "CORE" ? "core" : "sat"}">${esc(role)}</span></td>
+        <td><span class="tag empty">EMPTY</span></td>
+        <td colspan="4" class="dim">next backup: ${esc(backup)}
+          (checkpoints 10:30 / 11:30 / 12:15 ET)</td><td></td></tr>`;
+    }
+  }
+  for (const [sym, pos] of Object.entries(held)) {
+    if (slotSyms.has(sym) || pos.kind === "option") continue;
+    if (subs.some(s => s.endsWith(sym))) continue;
+    filledCount++;
+    const last = pos.last_price ?? pos.avg_price;
+    const pnl = (last - pos.avg_price) * pos.qty;
+    const weight = equity ? pos.qty * last / equity * 100 : null;
+    rows += `<tr>
+      <td>—</td><td><b>${esc(sym)}</b><div class="meta">ladder / ballast</div></td>
+      <td><span class="tag sat">SAT</span></td>
+      <td><span class="tag filled">FILLED</span></td>
+      <td>${pos.qty}</td><td>${fmtN(pos.avg_price)}</td><td>${fmtN(last)}</td>
+      <td class="${pnl >= 0 ? "pos" : "neg"}">${fmt$(pnl)}</td>
+      <td>${weight == null ? "—" : weight.toFixed(1) + "%"}
+        <div class="bar"><div class="${weight > 40 ? "over" : ""}"
+          style="width:${Math.min(weight || 0, 100) / 40 * 100}%"></div></div></td>
+    </tr>`;
+  }
+  tbody.innerHTML = rows;
+  $("positions-note").textContent = d.settlement
+    ? `${d.settlement.holdings_at_close ?? filledCount} holdings at the 13:00 ET ` +
+      `close (≥3 practice met) · substitutions: ${subs.join(", ") || "none"} · ` +
+      `working orders at close: ${d.settlement.working_orders_at_close ?? 0}`
+    : `${filledCount} of ${plan.slots.length} slots filled · ≥3 holdings required ` +
+      `at 13:00 ET settlement · ballast fallback: US.INSM`;
+}
+
+function renderOptions(d) {
+  const layer = d.plan?.options_layer;
+  const p = d.portfolio || {};
+  const held = positionsBySymbol(p);
+  const tbody = $("options-table").querySelector("tbody");
+  if (!layer?.contracts) { tbody.innerHTML =
+    '<tr><td colspan="7" class="dim">No options layer in plan.</td></tr>'; return; }
+  let rows = "";
+  for (const c of layer.contracts) {
+    const pos = held[c.symbol];
+    const paid = (p.premium_paid_usd || {})[c.symbol];
+    const avgPrem = pos ? pos.avg_price : (paid && c.qty ? paid / (c.qty * 100) : null);
+    const mark = pos?.last_price ?? null;
+    const ratio = avgPrem && mark != null ? mark / avgPrem : null;
+    const pnl = pos && mark != null ? (mark - pos.avg_price) * pos.qty * 100 : null;
+    let status = '<span class="dim">awaiting fill</span>';
+    if (!pos && d.settlement)
+      status = '<span class="dim">not entered — entry gates never satisfied; premium $0</span>';
+    if (pos && ratio != null) {
+      status = ratio >= 2
+        ? '<span class="warn">2R REACHED — Executor verifies bearish turn + risk PASS before sell-to-close</span>'
+        : '<span class="pos">below 2R — hold</span>';
+    }
+    rows += `<tr>
+      <td><b>${esc(c.symbol)}</b><div class="meta">${esc(c.underlying)}
+        ${c.strike}C · exp ${esc(c.expiry)}</div></td>
+      <td>${pos ? pos.qty : c.qty + " planned"}</td>
+      <td>${avgPrem == null ? "—" : fmtN(avgPrem)}</td>
+      <td>${mark == null ? "—" : fmtN(mark)}</td>
+      <td>${ratio == null ? "—" : fmtN(ratio) + "×"}</td>
+      <td>${status}</td>
+      <td class="${pnl == null ? "dim" : pnl >= 0 ? "pos" : "neg"}">${fmt$(pnl)}</td>
+    </tr>`;
+  }
+  tbody.innerHTML = rows;
+}
+
+function renderEquity(d) {
+  const snaps = (d.snapshots || []).filter(s => s && s.equity_usd != null);
+  const box = $("equity-chart");
+  const baseline = d.plan?.equity_baseline_usd ?? 100000;
+  if (snaps.length < 2) {
+    box.innerHTML = '<div class="dim" style="padding:20px 0">Waiting for ' +
+      'equity snapshots (appended each monitor cycle on Friday).</div>';
+  } else {
+    const W = 1100, H = 220, PAD = 40;
+    const vals = snaps.map(s => s.equity_usd);
+    const lo = Math.min(...vals, baseline), hi = Math.max(...vals, baseline);
+    const span = (hi - lo) || 1;
+    const x = i => PAD + i * (W - 2 * PAD) / (snaps.length - 1);
+    const y = v => H - PAD - (v - lo) / span * (H - 2 * PAD);
+    const pts = snaps.map((s, i) => `${x(i)},${y(s.equity_usd)}`).join(" ");
+    const labels = snaps.map((s, i) =>
+      i % Math.ceil(snaps.length / 8) === 0
+        ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${esc(s.et_time || "")}</text>`
+        : "").join("");
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%">
+      <line x1="${PAD}" y1="${y(baseline)}" x2="${W - PAD}" y2="${y(baseline)}"
+        stroke="#8b949e" stroke-dasharray="4 4"/>
+      <text x="${W - PAD + 4}" y="${y(baseline) + 3}">100k</text>
+      <polyline points="${pts}" fill="none" stroke="#58a6ff" stroke-width="2"/>
+      ${snaps.map((s, i) => `<circle cx="${x(i)}" cy="${y(s.equity_usd)}" r="2.5"
+        fill="#58a6ff"/>`).join("")}
+      ${labels}</svg>`;
+  }
+  // metrics
+  let sharpe = null, expectancy = null;
+  if (snaps.length >= 3) {
+    const rets = [];
+    for (let i = 1; i < snaps.length; i++)
+      rets.push(snaps[i].equity_usd / snaps[i - 1].equity_usd - 1);
+    const mean = rets.reduce((a, b) => a + b, 0) / rets.length;
+    const sd = Math.sqrt(rets.reduce((a, r) => a + (r - mean) ** 2, 0) / rets.length);
+    if (sd > 0) sharpe = mean / sd * Math.sqrt(252 * 26);
+  }
+  const trades = d.portfolio?.closed_trades || d.portfolio?.realized_trades || [];
+  if (trades.length) {
+    const wins = trades.filter(t => (t.realized_pnl ?? 0) > 0);
+    const losses = trades.filter(t => (t.realized_pnl ?? 0) <= 0);
+    const aw = wins.length ? wins.reduce((a, t) => a + t.realized_pnl, 0) / wins.length : 0;
+    const al = losses.length ? Math.abs(losses.reduce((a, t) => a + t.realized_pnl, 0) / losses.length) : 0;
+    expectancy = wins.length / trades.length * aw - losses.length / trades.length * al;
+  }
+  const st = d.settlement;
+  if (st?.sharpe_annualized_approx != null) sharpe = st.sharpe_annualized_approx;
+  if (expectancy == null && st?.expectancy_usd_per_position != null)
+    expectancy = st.expectancy_usd_per_position;
+  $("metrics-strip").innerHTML = `
+    <div class="card stat"><div class="label">Sharpe estimate (annualised)</div>
+      <div class="value">${sharpe == null ? "—" : fmtN(sharpe)}</div>
+      <div class="meta">${st ? "single-session estimate, " +
+        (st.avg_interval_minutes ?? "?") + "-min snapshots" : "from snapshots"}</div></div>
+    <div class="card stat"><div class="label">${st && !trades.length
+      ? "Expectancy / position (settlement marks)" : "Expectancy / closed trade"}</div>
+      <div class="value">${expectancy == null ? "—" : fmt$(expectancy)}</div>
+      <div class="meta">${st && !trades.length
+        ? "win " + Math.round((st.win_rate ?? 0) * 100) + "% · avg win " +
+          fmt$(st.avg_win_usd) + " · avg loss " + fmt$(st.avg_loss_usd) : ""}</div></div>
+    <div class="card stat"><div class="label">Snapshots</div>
+      <div class="value">${snaps.length}</div></div>
+    <div class="card stat"><div class="label">Max drawdown (peak-to-trough)</div>
+      <div class="value ${st && st.max_drawdown_pct < 0 ? "neg" : "pos"}">${
+        st?.max_drawdown_pct == null ? "—" : fmtN(st.max_drawdown_pct) + "%"}</div>
+      <div class="meta">${st ? "peak " + fmt$(st.equity_peak_usd) : ""}</div></div>`;
+}
+
+function renderOrders(d) {
+  const p = d.portfolio || {};
+  const orders = p.orders || p.order_log || [];
+  const fills = p.fills || [];
+  const el = $("orders-block");
+  if (!orders.length && !fills.length) {
+    el.innerHTML = '<span class="dim">No orders/fills recorded yet ' +
+      '(pre-session). Every order will show submitted → filled verification ' +
+      'here; an order id alone means SUBMITTED, not executed.</span>';
+    return;
+  }
+  let html = "";
+  if (orders.length) {
+    html += "<table><thead><tr><th>Time</th><th>Symbol</th><th>Side</th>" +
+      "<th>Qty</th><th>Limit</th><th>Order id</th><th>Status</th></tr></thead><tbody>";
+    for (const o of orders)
+      html += `<tr><td>${esc(o.time_et || o.time || "")}</td>
+        <td>${esc(o.symbol)}</td><td>${esc(o.side)}</td><td>${o.qty ?? ""}</td>
+        <td>${fmtN(o.limit_price ?? o.price)}</td><td class="meta">${esc(o.order_id || "")}</td>
+        <td>${esc(o.status || "")}</td></tr>`;
+    html += "</tbody></table>";
+  }
+  if (fills.length) {
+    html += "<h2 style='margin-top:12px'>Confirmed fills</h2>" +
+      "<table><thead><tr><th>Time</th><th>Symbol</th><th>Qty</th>" +
+      "<th>Fill price</th><th>Verified</th></tr></thead><tbody>";
+    for (const f of fills)
+      html += `<tr><td>${esc(f.time_et || f.time || "")}</td>
+        <td>${esc(f.symbol)}</td><td>${f.qty ?? ""}</td>
+        <td>${fmtN(f.fill_price ?? f.price)}</td>
+        <td class="pos">${f.verified === false ? "pending" : "✓ broker record"}</td></tr>`;
+    html += "</tbody></table>";
+  }
+  el.innerHTML = html;
+}
+
+function render(d) {
+  if (!d) { $("pulled-at").textContent = "no data yet — run scripts/pull_cloud_state.py"; return; }
+  $("pulled-at").textContent = d.pulled_at || "—";
+  const isSmoke = !(d.files_pulled?.includes("portfolio.json")
+    || d.files_pulled?.includes("portfolio_local.json"));
+  $("mode-badge").innerHTML = isSmoke
+    ? '<span class="badge smoke">SMOKE / PRE-SESSION DATA</span>'
+    : d.settlement
+      ? '<span class="badge live">SETTLEMENT DATA — Fri 27 Nov 13:00 ET close</span>'
+      : '<span class="badge live">LIVE SESSION DATA</span>';
+  $("manual-banner").innerHTML = d.manual_orders_md
+    ? '<div class="banner">MANUAL ORDERS REQUIRED — MCP failure fallback. ' +
+      'See manual_orders.md in state/cloud/ and execute in the paper account.</div>' : "";
+  const equity = renderAccount(d);
+  renderPositions(d, equity);
+  renderOptions(d);
+  renderEquity(d);
+  renderOrders(d);
+  $("decisions-md").textContent = d.decisions_md || "No decisions logged yet.";
+  $("risk-md").textContent = d.risk_md || "No risk report pulled yet.";
+  $("report-md").textContent = d.report_md || "No session report yet.";
+}
+
+function reloadData() {
+  const s = document.createElement("script");
+  s.src = "data.js?t=" + Date.now();
+  s.onload = () => render(window.DASHBOARD_DATA);
+  s.onerror = () => render(window.DASHBOARD_DATA);
+  document.head.appendChild(s);
+}
+render(window.DASHBOARD_DATA);
+setInterval(reloadData, 60000);
+</script>
+</body>
+</html>

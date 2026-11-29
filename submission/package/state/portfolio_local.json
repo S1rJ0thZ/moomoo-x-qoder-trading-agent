@@ -1,0 +1,35 @@
+{
+  "asof_et": "2026-11-27 13:00 (regular close)",
+  "equity_usd": 99692.76,
+  "cash_usd": 23620.99,
+  "cash_available_usd": 23620.99,
+  "cash_held_usd": 0,
+  "positions": [
+    { "symbol": "US.KSS", "kind": "stock", "qty": 690, "avg_price": 27.495, "last_price": 27.795 },
+    { "symbol": "US.AMTM", "kind": "stock", "qty": 750, "avg_price": 25.49, "last_price": 24.71 },
+    { "symbol": "US.INSM", "kind": "stock", "qty": 112, "avg_price": 170.50, "last_price": 170.59 },
+    { "symbol": "US.FRO", "kind": "stock", "qty": 404, "avg_price": 47.50, "last_price": 47.66 }
+  ],
+  "orders_today": 6,
+  "working_orders": [],
+  "cancelled_orders": [
+    { "symbol": "US.DHT", "order_id": "3156275", "reason": "10:30 checkpoint substitution to FRO (never DHT+FRO together)" },
+    { "symbol": "US.COGT", "order_id": "3156276", "reason": "12:42:57 ET pre-close cancel (early vs 12:50 schedule: watcher wakes batched 52 min; limit 34.50 never approached, day low 35.52)" }
+  ],
+  "orders": [
+    { "time_et": "09:57:58", "symbol": "US.KSS", "side": "BUY", "qty": 690, "limit_price": 27.60, "order_id": "3156247", "status": "FILLED" },
+    { "time_et": "10:06:16", "symbol": "US.DHT", "side": "BUY", "qty": 897, "limit_price": 21.40, "order_id": "3156275", "status": "CANCELLED 10:21:43 (10:30 checkpoint sub to FRO)" },
+    { "time_et": "10:06:17", "symbol": "US.COGT", "side": "BUY", "qty": 556, "limit_price": 34.50, "order_id": "3156276", "status": "CANCELLED 12:42:57 (pre-close hygiene)" },
+    { "time_et": "10:20:57", "symbol": "US.AMTM", "side": "BUY", "qty": 750, "limit_price": 25.60, "order_id": "3156302", "status": "FILLED" },
+    { "time_et": "10:21:49", "symbol": "US.FRO", "side": "BUY", "qty": 404, "limit_price": 47.50, "order_id": "3156305", "status": "FILLED" },
+    { "time_et": "10:21:50", "symbol": "US.INSM", "side": "BUY", "qty": 112, "limit_price": 170.50, "order_id": "3156306", "status": "FILLED" }
+  ],
+  "fills": [
+    { "time_et": "09:58:03", "symbol": "US.KSS", "qty": 690, "fill_price": 27.495, "order_id": "3156247", "verified": true },
+    { "time_et": "10:21:00", "symbol": "US.AMTM", "qty": 750, "fill_price": 25.49, "order_id": "3156302", "verified": true },
+    { "time_et": "10:51:03", "symbol": "US.INSM", "qty": 112, "fill_price": 170.50, "order_id": "3156306", "verified": true },
+    { "time_et": "11:41:03", "symbol": "US.FRO", "qty": 404, "fill_price": 47.50, "order_id": "3156305", "verified": true }
+  ],
+  "premium_paid_usd": {},
+  "provenance": "local MCP sim order/position records acc 5830011 market 100; order/fill times from sim_trade_history_order_list (create_time/update_time, microsecond epoch); settlement marks = sim_trade_position_list + cash_info read 13:00:13 ET"
+}

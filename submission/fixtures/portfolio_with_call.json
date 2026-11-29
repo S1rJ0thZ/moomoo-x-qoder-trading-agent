@@ -1,0 +1,18 @@
+{
+  "_fixture_note": "TEST FIXTURE ONLY (submission doc demo). Copy of state/portfolio_local.json at the 27 Nov close PLUS a hypothetical owned COGT call position (6 contracts @ 2.80 avg premium, marked 5.60 = 2R) so the option SELL branch of scripts/risk_check.py can be exercised. No such option was ever held live ($0 premium paid). NOT a state file; never used for trading.",
+  "asof_et": "fixture (synthetic, based on 2026-11-27 13:00 close)",
+  "equity_usd": 99692.76,
+  "cash_usd": 23620.99,
+  "cash_available_usd": 23620.99,
+  "cash_held_usd": 0,
+  "positions": [
+    { "symbol": "US.KSS", "kind": "stock", "qty": 690, "avg_price": 27.495, "last_price": 27.795 },
+    { "symbol": "US.AMTM", "kind": "stock", "qty": 750, "avg_price": 25.49, "last_price": 24.71 },
+    { "symbol": "US.INSM", "kind": "stock", "qty": 112, "avg_price": 170.50, "last_price": 170.59 },
+    { "symbol": "US.FRO", "kind": "stock", "qty": 404, "avg_price": 47.50, "last_price": 47.66 },
+    { "symbol": "US.COGT261218C35000", "kind": "option", "qty": 6, "avg_price": 2.80, "last_price": 5.60 }
+  ],
+  "orders_today": 6,
+  "working_orders": [],
+  "premium_paid_usd": { "US.COGT": 1680.0 }
+}

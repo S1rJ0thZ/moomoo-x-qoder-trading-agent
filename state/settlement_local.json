@@ -1,0 +1,43 @@
+{
+  "session": "2026-11-27 09:30-13:00 ET (early close)",
+  "account": "5830011 (paper)",
+  "baseline_usd": 100000.0,
+  "close_equity_usd": 99692.76,
+  "total_return_pct": -0.3072,
+  "session_pnl_usd": -307.24,
+  "mark_basis": "broker sim_trade_position_list/cash_info read 13:00:13 ET (closest to the regular close)",
+  "cloud_settlement_print": {
+    "read_et": "2026-11-27 ~13:05",
+    "equity_usd": 99675.51,
+    "total_return_pct": -0.32449,
+    "kss_close": 27.77,
+    "note": "post-close sim mark drift vs the 13:00:13 read (KSS 27.795); delta 17.25 = 690 x 0.025. A ~13:07 read gave 99658.79, confirming drift."
+  },
+  "expectancy_cloud_variant_usd": -80.13,
+  "max_drawdown_pct": -0.7211,
+  "equity_peak_usd": 100416.91,
+  "observations": 12,
+  "avg_interval_minutes": 16,
+  "sharpe_per_interval": -0.2512,
+  "sharpe_annualized_approx": -19.689,
+  "sharpe_note": "interval = consecutive equity snapshots (avg 16.0 min); annualized = per-interval Sharpe x sqrt(252 x 390/avg_min). Single-session estimate, wide error bars.",
+  "holdings_at_close": 4,
+  "per_position_pnl_usd": {
+    "US.KSS": 207.0,
+    "US.AMTM": -585.0,
+    "US.INSM": 10.08,
+    "US.FRO": 64.64
+  },
+  "win_rate": 0.75,
+  "avg_win_usd": 93.91,
+  "avg_loss_usd": -585.0,
+  "expectancy_usd_per_position": -75.82,
+  "invested_usd": 76071.77,
+  "cash_usd": 23620.99,
+  "largest_name_pct_of_baseline": 19.25,
+  "orders_submitted": 6,
+  "orders_filled": 4,
+  "orders_cancelled": 2,
+  "options_premium_usd": 0,
+  "working_orders_at_close": 0
+}

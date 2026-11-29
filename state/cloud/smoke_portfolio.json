@@ -1,0 +1,18 @@
+{
+  "equity_usd": 100000.0,
+  "cash_usd": 100000.0,
+  "positions": [],
+  "orders_today": 0,
+  "premium_paid_usd": {},
+  "provenance": {
+    "source": "moomoo MCP sim_trade_cash_info + sim_trade_position_list",
+    "acc_id": "5830011",
+    "market_id": 100,
+    "account_title": "Moomoo x Qoder AI Paper Trading Agent Challenge",
+    "raw_cash_info": {"balance": "100000", "total_asset": "100000", "mv": "0", "hold": "0", "long_mv": "0", "short_mv": "0", "max_power_long": "200000", "realized_profit": null, "unrealized_profit": null},
+    "raw_positions": [],
+    "read_result": "both reads PASS (ret_code 0)",
+    "as_of": "2026-11-25 market data date; read performed 2026-11-26 (Thanksgiving, market closed)",
+    "note": "equity_usd and cash_usd = total_asset and balance as returned; positions genuinely empty (no open holdings)"
+  }
+}

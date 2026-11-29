@@ -1,0 +1,102 @@
+{
+  "approved_at": "2026-11-26",
+  "approved_by": "user (chat approval of candidates-2026-11-26.md final 5 + backup-substitution condition)",
+  "account": { "acc_id": "5830011", "market": 100 },
+  "session": { "date": "2026-11-27", "open_et": "09:30", "close_et": "13:00", "note": "Thanksgiving Friday early close; settlement at 13:00 ET regular close" },
+  "equity_baseline_usd": 100000,
+  "max_positions": 5,
+  "target_weight_per_slot": 0.20,
+  "hard_rules_ref": "agent/config/rules.md",
+  "slots": [
+    {
+      "slot": 1,
+      "primary": { "symbol": "US.ANF", "role": "CORE", "entry": "first pullback 168-171 preferred; ORB over first-15-min high only if flat-to-up open; skip if gap >4%", "levels_basis": "Wed 25 Nov close; re-anchor live at 09:30 ET" },
+      "backups": [
+        { "symbol": "US.KSS", "rank": 1, "entry": "pullback limit 25.40-26.00 preferred; ORB break 27.30 with volume, cap chase 27.80; SKIP if opens below 25.30 or retail tape down >2% at open", "note": "Q3 beat Tue 24 Nov (adj EPS 1.76 vs 0.10, guide raised), gap held; main-force +2.58M Tue; caveat: price ~22% above mean PT 21.73, negative ratings cluster = momentum/squeeze trade", "source": "backups-2026-11-26.md §4.1" },
+        { "symbol": "US.RBLX", "rank": 2, "entry": "per alternate_ladder", "note": "re-verified second source; GAP REJECTED (stale catalyst, downgrade cluster) - never substitute GAP" }
+      ]
+    },
+    {
+      "slot": 2,
+      "primary": { "symbol": "US.AMTM", "role": "CORE", "entry": "CONDITIONAL strength-only (user approved 2026-11-26, option 1): ORB over the LIVE first-15-min high (pre-plan 25.30-25.50) with volume, last >= 24.86 (Wed close), and no fresh negative catalyst in last 24h; pullback zone 24.40-24.80 DISABLED (a dip below Wed close is the distribution case being refused); stand aside if opens below 23.80; if the condition fails or ORB never fires -> skip AMTM for the session, slot 2 follows its backups (LDOS) per substitution_policy checkpoints, else cash", "levels_basis": "Wed 25 Nov close; re-anchor live",
+        "entry_condition": {
+          "approved_at": "2026-11-26",
+          "approval": "user chat option 1 (risk-min review): AMTM = weakest core (Wed +0.24% flat vs peers +1.8..+9.3%; 5-day persistent net outflows, -10.7M latest bar)",
+          "check_at": "entry trigger, by Executor: live quote + news_search last 24h before placing the order",
+          "pass": "ORB break of live first-15-min high with volume AND last_price >= 24.86 AND no fresh negative catalyst (fraud / litigation / halt / guidance cut / downgrade cluster)",
+          "fail_action": "skip US.AMTM for the session; slot 2 uses backups in rank order (US.LDOS) at their own entry triggers via substitution_policy checkpoints; else hold cash",
+          "disabled_entry": "pullback 24.40-24.80 removed for AMTM only; other slots unchanged"
+        } },
+      "backups": [
+        { "symbol": "US.LDOS", "rank": 1, "entry": "pullback limit 128.40-129.50; ORB break 131.20 with volume, cap chase 132.50; SKIP if opens below 126.40 or fresh budget-cut/shutdown headlines", "note": "PE ~11.8, JPM PT 142->146, Marine Corps contract; ex-div 15 Dec (no Friday impact)", "source": "backups-2026-11-26.md §4.2" },
+        { "symbol": "US.HII", "rank": 2, "entry": "only if LDOS fails; price in ~0.47% ex-div headwind", "note": "EX-DIV FRI 27 NOV $1.41 - mechanical drop on scoring day; use reluctantly", "source": "backups-2026-11-26.md §3.2" }
+      ]
+    },
+    {
+      "slot": 3,
+      "primary": { "symbol": "US.COGT", "role": "CORE", "entry": "pullback 33.50-34.50 preferred; ORB over 35.80-36.00 only if biotech sector green at open", "levels_basis": "Wed 25 Nov close; re-anchor live" },
+      "backups": [
+        { "symbol": "US.ABBV", "rank": 1, "entry": "pullback limit 294.00-297.00; ORB break 303.00 with volume, cap chase 305; SKIP if opens below 293.00 or healthcare reverses hard", "note": "RINVOQ vitiligo FDA approval 23 Nov; Tue inflow +27.9M (main +23.7M); mega-liquidity ballast-plus; not needed if COGT fills", "source": "backups-2026-11-26.md §4.3" },
+        { "symbol": "US.VRDN", "rank": 2, "entry": "pullback 35.70-36.50; ORB only above 37.53 with volume; SKIP if opens below 34.75", "note": "CONDITIONAL: catalyst 19 Nov (stale-ish), Tue flow -3.36M despite +11.95% - require live tape/flow confirmation; CELC REJECTED (thin)", "source": "backups-2026-11-26.md §3.1" }
+      ]
+    },
+    {
+      "slot": 4,
+      "primary": { "symbol": "US.DHT", "role": "CORE", "entry": "pullback 21.10-21.40; ORB over 21.75 only if Brent firm premarket; patient limits", "levels_basis": "Wed 25 Nov close; re-anchor live" },
+      "backups": [
+        { "symbol": "US.FRO", "rank": 1, "entry": "pullback limit 46.90-47.50; ORB break 48.12 with volume, cap chase 48.60; SKIP if opens below 46.30 or crude reverses >2% at open", "note": "Pareto Hold->Buy PT 51.20 (23 Nov); Tue flow +11.98M reversal; skip if DHT already filled (no double shipping)", "source": "backups-2026-11-26.md §4.4" },
+        { "symbol": "US.EXE", "rank": 2, "entry": "CONDITIONAL: screener-verified only (Wed +5.37%, $156.5M turnover); Research must confirm catalyst/flow live before use", "note": "nat-gas weighted, oil thesis weaker than FRO; prefer INSM if unverified; STNG REJECTED (thin)", "source": "backups-2026-11-26.md §3.3" }
+      ]
+    },
+    {
+      "slot": 5,
+      "primary": { "symbol": "US.AXON", "role": "SATELLITE", "entry": "pullback 325-332 ONLY; skip if opens +3% or more", "levels_basis": "Wed 25 Nov close; re-anchor live" },
+      "backups": ["US.INSM", "US.RBLX", "US.KYMR"],
+      "backups_note": "all three re-verified via second independent sources 2026-11-26 (backups-2026-11-26.md §5); RBLX minor: CFO sold ~$796k 23 Nov (routine)"
+    }
+  ],
+  "alternate_ladder": [
+    { "symbol": "US.INSM", "role": "BALLAST", "entry": "limit 169.50-170.50, no signal needed; cash-deal arb ~2.7% capped; drop on any deal-break headline" },
+    { "symbol": "US.RBLX", "role": "SATELLITE", "entry": "pullback 52.50-53.50 only; skip if Nasdaq futures red >1% at open" },
+    { "symbol": "US.KYMR", "role": "SATELLITE", "entry": "ORB reclaim of 172 with volume only; size 10-15% if used" }
+  ],
+  "substitution_policy": {
+    "purpose": "user condition 2026-11-26: maximise capital deployment if primary entry signals never fire",
+    "checkpoints_et": [
+      { "by": "10:30", "action": "slot unfilled -> attempt its sector-matched backup #1 (same ~20% size, same risk checks)" },
+      { "by": "11:30", "action": "still unfilled -> attempt backup #2 or alternate_ladder name whose entry trigger is met" },
+      { "by": "12:15", "action": "any empty slot -> deploy ballast US.INSM at limit near mid (no signal required) unless deal-break news; else hold cash" },
+      { "by": "12:15", "action": "if fewer than 3 slots filled: prioritize INSM + strongest verified backups (KSS, ABBV) to satisfy >=3 holdings rather than forcing rejected names" }
+    ],
+    "constraints": [
+      "substitution only BEFORE a fill; once filled, CORE holds to 13:00 ET close",
+      "never exceed 5 positions or 40% per-ticker cap; every order still needs risk_report PASS",
+      ">=3 holdings at settlement always satisfied by filled CORE slots",
+      "exact ORB levels set live from first 15-min range; pre-plan levels are estimates",
+      "premarket re-check ~09:00 ET: tariff headlines (ANF), oil (DHT), biotech tone (COGT), halts/news on all names"
+    ]
+  },
+  "options_layer": {
+    "approved_at": "2026-11-26",
+    "mode": "hybrid: stocks + long-call satellites (user approved)",
+    "constraints": "BUY single-leg long calls only to open; sell-to-close of owned calls only under exit_rule; expiry after challenge window; premium <=2% equity per name, <=4% total; limit near mid, no chasing; excluded from 40% cap; never replaces >=3 CORE stock holdings",
+    "quotes_asof": "2026-11-26 (Wed 25 Nov close basis; re-quote live Friday before ordering)",
+    "contracts": [
+      { "symbol": "US.ANF261218C175000", "underlying": "US.ANF", "expiry": "2026-12-18", "strike": 175, "side": "BUY", "qty": 2, "limit_price": 8.85, "quote_bid_ask": [8.4, 9.3], "max_premium_usd": 1860, "note": "ATM-ish call on strongest-flow CORE name; enter alongside/after ANF stock fill; skip if ANF entry skipped" },
+      { "symbol": "US.COGT261218C35000", "underlying": "US.COGT", "expiry": "2026-12-18", "strike": 35, "side": "BUY", "qty": 6, "limit_price": 2.8, "quote_bid_ask": [2.55, 3.1], "max_premium_usd": 1860, "note": "ATM call on FDA-approval momentum; enter alongside/after COGT stock fill; skip if COGT entry skipped" }
+    ],
+    "total_max_premium_usd": 3720,
+    "exit_rule": {
+      "adopted_at": "2026-11-26",
+      "source": "user notes Value-Momentum 'sell to protect profits: 2R + bearish indicator turn', intraday-translated; agent/research/stop-management-notes-2026-11-26.md",
+      "scope": "options_layer contracts ONLY; never stocks, never CORE",
+      "trigger": "contract mark >= 2x average fill premium AND underlying bearish intraday (5-min 20 EMA below 40 EMA, OR price breaks session VWAP or first-hour low)",
+      "action": "SELL TO CLOSE held qty (full or partial), limit near mid; one reprice toward bid allowed, else hold to close; record realized P&L in portfolio.json and decisions.md",
+      "gate": "risk_check.py PASS with order reason=profit_protection_2R; executor verifies live quotes before acting",
+      "window": "09:30-13:00 ET only"
+    },
+    "unfilled_policy": "if limit unfilled by 11:30 ET: one reprice toward ask allowed if total premium stays <=4% equity, else skip",
+    "risk_note": "max loss = premium paid (3.72% equity worst case); wide spreads + IV spike vs last close (ANF 6.65->9.30 ask, COGT 1.38->3.10 ask) = do not chase"
+  },
+  "kill_switch": "any user stop/halt message cancels working orders and halts trading"
+}

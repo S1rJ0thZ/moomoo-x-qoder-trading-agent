@@ -1,0 +1,12 @@
+{
+  "_fixture_note": "TEST FIXTURE ONLY (submission doc demo). Synthetic cash-rich empty portfolio used to isolate the 40% per-ticker cap check in scripts/risk_check.py. NOT a state file; never used for trading.",
+  "asof_et": "fixture (synthetic)",
+  "equity_usd": 100000.0,
+  "cash_usd": 100000.0,
+  "cash_available_usd": 100000.0,
+  "cash_held_usd": 0,
+  "positions": [],
+  "orders_today": 0,
+  "working_orders": [],
+  "premium_paid_usd": {}
+}
